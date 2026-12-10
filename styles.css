@@ -1,0 +1,1543 @@
+/* ==========================================================================
+   2026 활동지원사 송년행사 럭키드로우
+   Duolingo Bright Storybook Edition (Light Paper White Canvas)
+   High-Legibility, Tactile Sticker Buttons, Crisp 2px Borders
+   ========================================================================== */
+
+:root {
+  /* Duolingo Design Reference Tokens */
+  --color-eager-green: #58cc02;
+  --color-eager-green-dark: #46a302;
+  --color-storybook-green: #d7ffb8;
+  --color-spark-blue: #1cb0f6;
+  --color-spark-blue-dark: #1899d6;
+  --color-fresh-leaf: #a5ed6e;
+  --color-night-ink: #000437;
+  --color-paper-white: #ffffff;
+  --color-charcoal: #4b4b4b;
+  --color-pencil-gray: #777777;
+  --color-faded-gray: #afafaf;
+  --color-border-soft: #e5e5e5;
+  --color-surface-soft: #f7f7f7;
+  --color-danger: #ff4b4b;
+  --color-danger-dark: #ea2b2b;
+  --color-gold: #ffc800;
+
+  /* Semantic Surfaces (Light Theme Default) */
+  --bg-deep: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f7f9fc;
+  --bg-card: #ffffff;
+  --bg-card-border: #e5e5e5;
+  --text-main: #4b4b4b;
+  --text-muted: #777777;
+  --input-bg: #f7f7f7;
+
+  /* Fonts */
+  --font-family-display: "Nunito", "Pretendard", "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-num: "Outfit", "Nunito", "Pretendard", tabular-nums, sans-serif;
+}
+
+/* Optional Dark Theme Toggle */
+[data-theme="dark"] {
+  --bg-deep: #131f24;
+  --bg-surface: #1b2a32;
+  --bg-subtle: #20323c;
+  --bg-card: #1b2a32;
+  --bg-card-border: #37464f;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --input-bg: #131f24;
+  --color-border-soft: #37464f;
+  --color-surface-soft: #20323c;
+  --color-charcoal: #f1f5f9;
+  --color-pencil-gray: #94a3b8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-family-display);
+  overflow-x: hidden;
+  min-height: 100vh;
+  position: relative;
+  user-select: none;
+}
+
+/* Ambient & FX Canvases */
+#bg-canvas, #confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  contain: strict;
+}
+
+#bg-canvas { z-index: 1; }
+#confetti-canvas { z-index: 999; }
+
+.ambient-spotlight {
+  display: none;
+}
+
+/* App Container Layout */
+.app-container {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 16px 28px;
+}
+
+/* Header (Duolingo Clean White Bar with Chunky 2px Sticker Border) */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.emblem-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--color-eager-green);
+  border-bottom: 4px solid var(--color-eager-green-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.title-wrap h1 {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--color-eager-green);
+  line-height: 1.2;
+}
+
+.title-wrap p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Real-time Header Stats */
+.header-stats {
+  display: flex;
+  gap: 16px;
+  background: var(--color-surface-soft);
+  padding: 8px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--bg-card-border);
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.stat-val {
+  font-family: var(--font-family-num);
+  font-weight: 900;
+  color: var(--color-eager-green);
+  font-size: 1.05rem;
+}
+
+.stat-unit {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Header Controls */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tactile Sticker Outlined Buttons (Duolingo Style) */
+.btn-icon-gold {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-bottom: 4px solid var(--color-faded-gray);
+  color: var(--text-main);
+  padding: 8px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+}
+
+.btn-icon-gold:hover {
+  background: var(--color-surface-soft);
+  border-color: var(--color-faded-gray);
+}
+
+.btn-icon-gold:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.btn-icon-gold.active {
+  background: #ddf4ff;
+  border-color: var(--color-spark-blue);
+  border-bottom-color: var(--color-spark-blue-dark);
+  color: var(--color-spark-blue-dark);
+}
+
+[data-theme="dark"] .btn-icon-gold.active {
+  background: rgba(28, 176, 246, 0.2);
+  color: #7dd3fc;
+}
+
+.btn-header-danger {
+  border-color: #ffd5d5;
+  border-bottom-color: #f3a6a6;
+  color: var(--color-danger);
+}
+
+.btn-header-danger:hover {
+  background: #fff1f1;
+  border-color: var(--color-danger);
+}
+
+.btn-prize-reset-stage {
+  border-color: #ffd5d5;
+  border-bottom-color: #f3a6a6;
+  color: var(--color-danger);
+  background: #fff5f5;
+}
+
+.btn-prize-reset-stage:hover {
+  background: #ffe3e3;
+}
+
+/* Navigation Tabs (Sticker Pills) */
+.view-tabs {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0;
+  gap: 12px;
+}
+
+.tab-btn {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-bottom: 4px solid var(--color-faded-gray);
+  color: var(--text-muted);
+  font-size: 0.98rem;
+  font-weight: 800;
+  padding: 10px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+}
+
+.tab-btn:hover {
+  color: var(--text-main);
+  background: var(--color-surface-soft);
+}
+
+.tab-btn.active {
+  background: var(--color-spark-blue);
+  color: #ffffff;
+  border-color: var(--color-spark-blue-dark);
+  border-bottom: 4px solid #1279ab;
+}
+
+/* Main Content Area */
+.main-view-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-view {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+
+.tab-view.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   VIEW 1: DRAW STAGE (MAIN)
+   ========================================================================== */
+.draw-stage-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
+  flex: 1;
+  min-height: calc(100vh - 200px);
+}
+
+/* Left Sidebar Controls */
+.stage-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-card {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 16px;
+  padding: 18px;
+  contain: layout style;
+}
+
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-title small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Range Inputs */
+.range-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.input-num {
+  width: 100%;
+  background: var(--input-bg);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 12px;
+  color: var(--text-main);
+  font-family: var(--font-family-num);
+  font-size: 1.2rem;
+  font-weight: 800;
+  padding: 9px 12px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.input-num:focus {
+  border-color: var(--color-spark-blue);
+  background: var(--bg-card);
+}
+
+.range-separator {
+  color: var(--color-spark-blue);
+  font-weight: 900;
+  font-size: 1.25rem;
+}
+
+.btn-sm-gold {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--color-spark-blue-dark);
+  border-bottom: 4px solid #1279ab;
+  background: var(--color-spark-blue);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.btn-sm-gold:hover {
+  background: #23b8ff;
+}
+
+.btn-sm-gold:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* Segmented Control Buttons */
+.segmented-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--color-surface-soft);
+  padding: 5px;
+  border-radius: 12px;
+  border: 2px solid var(--bg-card-border);
+  margin-bottom: 12px;
+}
+
+.seg-btn {
+  background: transparent;
+  border: 2px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.seg-btn.active {
+  background: var(--bg-card);
+  color: var(--color-spark-blue-dark);
+  border-color: var(--color-spark-blue);
+  border-bottom: 3px solid var(--color-spark-blue-dark);
+}
+
+[data-theme="dark"] .seg-btn.active {
+  color: #7dd3fc;
+}
+
+/* Prize Selector Dropdown */
+.prize-select-box {
+  margin-bottom: 12px;
+}
+
+.prize-select-box label {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.select-gold {
+  width: 100%;
+  background: var(--input-bg);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 12px;
+  color: var(--text-main);
+  font-weight: 800;
+  font-size: 0.94rem;
+  padding: 10px 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.select-gold:focus {
+  border-color: var(--color-spark-blue);
+}
+
+/* Batch Count Picker (1 ~ 20명) */
+.batch-picker {
+  margin-bottom: 12px;
+}
+
+.batch-picker label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.batch-btns {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.batch-num-btn {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-bottom: 3px solid var(--color-faded-gray);
+  color: var(--text-main);
+  font-family: var(--font-family-num);
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 5px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+.batch-num-btn:hover {
+  border-color: var(--color-spark-blue);
+  color: var(--color-spark-blue-dark);
+  background: #eff9ff;
+}
+
+.batch-num-btn.active {
+  background: var(--color-eager-green);
+  color: #ffffff;
+  border-color: var(--color-eager-green-dark);
+  border-bottom: 3px solid #3c8c00;
+}
+
+/* Recent Winners Mini List */
+.recent-winners-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.recent-list::-webkit-scrollbar { width: 5px; }
+.recent-list::-webkit-scrollbar-thumb {
+  background: var(--color-faded-gray);
+  border-radius: 4px;
+}
+
+.recent-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--color-surface-soft);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 0.86rem;
+}
+
+.recent-item .prize-badge {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  max-width: 155px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-item .win-num {
+  font-family: var(--font-family-num);
+  font-weight: 900;
+  color: var(--color-eager-green);
+  font-size: 1.02rem;
+}
+
+/* ==========================================================================
+   CENTER: STAGE ARENA (BRIGHT STORYBOOK FOCUS)
+   ========================================================================== */
+.stage-arena {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-bottom-width: 4px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+/* Top Banner of Current Prize */
+.stage-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 28px;
+  background: var(--color-storybook-green);
+  border-bottom: 2px solid var(--color-fresh-leaf);
+}
+
+[data-theme="dark"] .stage-banner {
+  background: rgba(88, 204, 2, 0.14);
+  border-bottom-color: rgba(88, 204, 2, 0.35);
+}
+
+.current-prize-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: var(--color-eager-green);
+  padding: 4px 12px;
+  border-radius: 12px;
+  border-bottom: 2px solid var(--color-eager-green-dark);
+}
+
+.current-prize-title {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--color-charcoal);
+  letter-spacing: -0.02em;
+  margin-top: 6px;
+}
+
+.stage-badge-round {
+  font-size: 0.92rem;
+  color: var(--color-charcoal);
+  font-weight: 800;
+  background: var(--bg-card);
+  border: 2px solid var(--color-fresh-leaf);
+  padding: 8px 16px;
+  border-radius: 12px;
+}
+
+/* Central Animation Box */
+.animation-stage-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  min-height: 430px;
+  padding: 20px;
+  background: var(--bg-card);
+}
+
+/* ==========================================================================
+   1. STORYBOOK ARCADE SLOT MACHINE (BRIGHT & SUPER LEGIBLE)
+   ========================================================================== */
+.slot-arcade-cabinet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f0f9ff;
+  border: 3px solid var(--color-spark-blue);
+  border-bottom: 6px solid var(--color-spark-blue-dark);
+  border-radius: 20px;
+  padding: 22px 28px 26px 28px;
+  position: relative;
+  max-width: 96%;
+}
+
+[data-theme="dark"] .slot-arcade-cabinet {
+  background: #1b2f3c;
+}
+
+/* Arcade Marquee Header */
+.slot-arcade-marquee {
+  background: var(--color-eager-green);
+  color: #ffffff;
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 7px 26px;
+  border-radius: 12px;
+  border-bottom: 3px solid var(--color-eager-green-dark);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Reels Container (Dynamic Multi-reel Grid) */
+.slot-reels-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Individual Sticker Reel Window */
+.slot-reel-window {
+  width: 136px;
+  height: 190px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 3px solid var(--color-spark-blue);
+  border-bottom: 5px solid var(--color-spark-blue-dark);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Single Winner: Enormous Reel Window */
+.slot-arcade-cabinet.count-1 .slot-reel-window {
+  width: 240px;
+  height: 250px;
+}
+
+.slot-arcade-cabinet.count-1 .slot-number-display {
+  font-size: 8.2rem;
+}
+
+/* Many Winners (5~10): Balanced Scaled Reels */
+.slot-arcade-cabinet.count-many .slot-reel-window {
+  width: 105px;
+  height: 152px;
+  border-width: 2.5px;
+}
+
+.slot-arcade-cabinet.count-many .slot-number-display {
+  font-size: 3.8rem;
+}
+
+/* Ultra Winners (11~20): Compact Grid Reels */
+.slot-arcade-cabinet.count-ultra .slot-reels-row {
+  gap: 10px;
+}
+
+.slot-arcade-cabinet.count-ultra .slot-reel-window {
+  width: 82px;
+  height: 110px;
+  border-width: 2px;
+  border-radius: 12px;
+}
+
+.slot-arcade-cabinet.count-ultra .slot-number-display {
+  font-size: 2.6rem;
+}
+
+.slot-number-display {
+  font-family: var(--font-family-num);
+  font-size: 5.4rem;
+  font-weight: 900;
+  color: #4b4b4b;
+  line-height: 1;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   2. STORYBOOK FISHING POND STAGE (낚시 추첨)
+   ========================================================================== */
+.fishing-pond-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 950px;
+  background: #e0f4ff;
+  border: 3px solid var(--color-spark-blue);
+  border-bottom: 6px solid var(--color-spark-blue-dark);
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  contain: layout paint;
+}
+
+#fishing-canvas {
+  width: 100%;
+  height: 410px;
+  display: block;
+}
+
+/* ==========================================================================
+   3. WINNING ANNOUNCEMENT CARDS (LIGHT & TACTILE)
+   ========================================================================== */
+.winners-display-grid {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 1020px;
+  padding: 8px;
+  justify-content: center;
+  align-content: center;
+}
+
+/* 1 Winner: Massive Display */
+.winners-display-grid.count-1 {
+  grid-template-columns: 1fr;
+}
+
+.winners-display-grid.count-1 .winner-card {
+  min-height: 250px;
+  padding: 28px 46px;
+}
+
+.winners-display-grid.count-1 .winner-card .card-number {
+  font-size: 9.5rem;
+  line-height: 1;
+}
+
+/* 2 ~ 4 Winners */
+.winners-display-grid.count-2,
+.winners-display-grid.count-3,
+.winners-display-grid.count-4 {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.winners-display-grid.count-2 .winner-card .card-number,
+.winners-display-grid.count-3 .winner-card .card-number,
+.winners-display-grid.count-4 .winner-card .card-number {
+  font-size: 5.5rem;
+}
+
+/* 5 ~ 10 Winners */
+.winners-display-grid.count-multi {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.winners-display-grid.count-multi .winner-card {
+  padding: 12px 8px;
+}
+
+.winners-display-grid.count-multi .winner-card .card-number {
+  font-size: 3.3rem;
+}
+
+.winners-display-grid.count-multi .winner-card .btn-reroll-single {
+  font-size: 0.74rem;
+  padding: 4px 8px;
+  gap: 3px;
+}
+
+/* 11 ~ 20 Winners */
+.winners-display-grid.count-ultra {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.winners-display-grid.count-ultra .winner-card {
+  padding: 8px 6px;
+  border-radius: 14px;
+}
+
+.winners-display-grid.count-ultra .winner-card .card-badge {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  margin-bottom: 4px;
+}
+
+.winners-display-grid.count-ultra .winner-card .card-number {
+  font-size: 2.35rem;
+}
+
+.winners-display-grid.count-ultra .winner-card .card-label {
+  font-size: 0.74rem;
+  margin-top: 2px;
+}
+
+.winners-display-grid.count-ultra .winner-card .btn-reroll-single {
+  font-size: 0.68rem;
+  padding: 3px 6px;
+}
+
+.winner-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.btn-card-mini {
+  background: #eff9ff;
+  border: 2px solid #b8e4fc;
+  color: var(--color-spark-blue-dark);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.btn-card-mini:hover {
+  background: var(--color-spark-blue);
+  border-color: var(--color-spark-blue-dark);
+  color: #ffffff;
+}
+
+.btn-card-mini.danger {
+  background: #fff1f1;
+  border-color: #ffcaca;
+  color: var(--color-danger);
+}
+
+.btn-card-mini.danger:hover {
+  background: var(--color-danger);
+  border-color: var(--color-danger-dark);
+  color: #ffffff;
+}
+
+/* Tactile Storybook Winner Card */
+.winner-card {
+  background: var(--bg-card);
+  border: 2.5px solid var(--color-eager-green);
+  border-bottom: 5px solid var(--color-eager-green-dark);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  animation: cardPop 0.3s ease-out forwards;
+}
+
+@keyframes cardPop {
+  0% { transform: scale(0.84); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.winner-card .card-badge {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #2b7a00;
+  background: var(--color-storybook-green);
+  border: 1.5px solid var(--color-fresh-leaf);
+  padding: 3px 12px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+
+.winner-card .card-number {
+  font-family: var(--font-family-num);
+  font-weight: 900;
+  color: var(--color-eager-green);
+  letter-spacing: -0.02em;
+}
+
+.winner-card .card-label {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-top: 4px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 92%;
+}
+
+/* Single Re-roll Showcase Screen */
+.single-reroll-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  animation: cardPop 0.35s ease-out;
+}
+
+.reroll-header-badge {
+  background: var(--color-spark-blue);
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 900;
+  padding: 6px 20px;
+  border-radius: 12px;
+  border-bottom: 3px solid var(--color-spark-blue-dark);
+  margin-bottom: 16px;
+  letter-spacing: 0.04em;
+}
+
+.reroll-versus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.old-num-strikethrough {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.arrow-icon {
+  color: var(--color-spark-blue);
+  font-size: 1.4rem;
+}
+
+.new-winner-tag {
+  color: var(--color-eager-green);
+  font-weight: 900;
+}
+
+.reroll-mega-number {
+  font-family: var(--font-family-num);
+  font-size: 8.5rem;
+  font-weight: 900;
+  color: var(--color-eager-green);
+  line-height: 1;
+  margin: 10px 0;
+}
+
+.reroll-prize-title {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+/* Individual Absent Winner Re-roll Button */
+.btn-reroll-single {
+  background: #fff1f1;
+  border: 2px solid #ffcaca;
+  color: var(--color-danger);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background-color 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+
+.btn-reroll-single:hover {
+  background: var(--color-danger);
+  color: #ffffff;
+  border-color: var(--color-danger-dark);
+}
+
+/* ==========================================================================
+   STAGE CONTROLLER BAR (CHUNKY DUOLINGO PRIMARY CTA)
+   ========================================================================== */
+.stage-controller-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 28px;
+  background: var(--color-surface-soft);
+  border-top: 2px solid var(--bg-card-border);
+}
+
+.controller-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.draw-status-pill {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-eager-green);
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.main-draw-btn-wrap {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Dominant Eager Green Primary CTA Button */
+.btn-grand-draw {
+  background: var(--color-eager-green);
+  border: none;
+  border-bottom: 5px solid var(--color-eager-green-dark);
+  border-radius: 14px;
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 900;
+  padding: 15px 46px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+}
+
+.btn-grand-draw:hover:not(:disabled) {
+  background: #61dc04;
+}
+
+.btn-grand-draw:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+}
+
+.btn-grand-draw:disabled {
+  background: var(--color-faded-gray);
+  border-bottom-color: #8c8c8c;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.btn-modal-danger {
+  background: var(--color-danger);
+  border-bottom: 4px solid var(--color-danger-dark);
+}
+
+.btn-modal-danger:hover:not(:disabled) {
+  background: #ff6060;
+}
+
+/* Secondary Actions */
+.btn-secondary-action {
+  background: var(--bg-card);
+  border: 2px solid var(--color-spark-blue);
+  border-bottom: 4px solid var(--color-spark-blue-dark);
+  color: var(--color-spark-blue-dark);
+  font-size: 1.02rem;
+  font-weight: 800;
+  padding: 13px 22px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-secondary-action:hover {
+  background: #eff9ff;
+}
+
+.btn-secondary-action:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* ==========================================================================
+   VIEW 2: FULL RESULTS DASHBOARD (전체 당첨 결과 현황판)
+   ========================================================================== */
+.results-dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+}
+
+.results-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat-box {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-bottom: 4px solid var(--bg-card-border);
+  border-radius: 16px;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-box .icon {
+  font-size: 2rem;
+}
+
+.stat-box .title {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.stat-box .number {
+  font-family: var(--font-family-num);
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--color-eager-green);
+  line-height: 1.1;
+}
+
+/* Quick Search Bar */
+.search-check-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 16px;
+  padding: 14px 22px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-input-wrap input {
+  background: var(--input-bg);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 12px;
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 9px 16px;
+  outline: none;
+  width: 240px;
+}
+
+.search-input-wrap input:focus {
+  border-color: var(--color-spark-blue);
+  background: var(--bg-card);
+}
+
+.search-result-hint {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--color-eager-green);
+}
+
+/* Results Group Cards */
+.results-groups-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100vh - 360px);
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.results-groups-container::-webkit-scrollbar { width: 6px; }
+.results-groups-container::-webkit-scrollbar-thumb {
+  background: var(--color-faded-gray);
+  border-radius: 4px;
+}
+
+.prize-result-card {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 16px;
+  padding: 18px 24px;
+}
+
+.prize-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--bg-card-border);
+  padding-bottom: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prize-result-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prize-result-count {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.prize-result-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.drawn-num-chip {
+  background: var(--color-storybook-green);
+  border: 2px solid var(--color-fresh-leaf);
+  border-radius: 12px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family-num);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #2b7a00;
+}
+
+.drawn-num-chip.highlighted {
+  background: var(--color-eager-green);
+  border-color: var(--color-eager-green-dark);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+.empty-results-msg {
+  text-align: center;
+  padding: 50px;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   VIEW 3: PRIZE MANAGEMENT
+   ========================================================================== */
+.prize-save-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #2b7a00;
+  background: var(--color-storybook-green);
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--color-fresh-leaf);
+}
+
+.prize-manager-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+.prize-manager-table th,
+.prize-manager-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 2px solid var(--bg-card-border);
+}
+
+.prize-manager-table th {
+  color: var(--color-spark-blue-dark);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.prize-manager-table td input {
+  background: var(--input-bg);
+  border: 2px solid var(--bg-card-border);
+  border-radius: 10px;
+  color: var(--text-main);
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  width: 100%;
+  outline: none;
+}
+
+.prize-manager-table td input:focus {
+  border-color: var(--color-spark-blue);
+  background: var(--bg-card);
+}
+
+/* ==========================================================================
+   MODALS: SOUND SETTINGS & CONFIRMATION
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 4, 55, 0.45);
+  z-index: 1000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.modal-backdrop.open {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-box {
+  background: var(--bg-card);
+  border: 2px solid var(--bg-card-border);
+  border-bottom: 5px solid var(--color-faded-gray);
+  border-radius: 18px;
+  width: 90%;
+  max-width: 540px;
+  padding: 28px;
+  position: relative;
+  animation: modalScale 0.2s ease-out;
+}
+
+@keyframes modalScale {
+  from { transform: scale(0.94); }
+  to { transform: scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--bg-card-border);
+  padding-bottom: 12px;
+}
+
+.modal-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.6rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-close:hover { color: var(--text-main); }
+
+.sound-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.sound-setting-info { flex: 1; }
+.sound-setting-name { font-size: 0.96rem; font-weight: 800; color: var(--text-main); }
+.sound-setting-desc { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+.sound-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gold-slider {
+  -webkit-appearance: none;
+  width: 120px;
+  height: 8px;
+  background: var(--bg-card-border);
+  border-radius: 4px;
+  outline: none;
+}
+
+.gold-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-spark-blue);
+  cursor: pointer;
+  border: 2px solid #ffffff;
+}
+
+/* Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.slider-round {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: var(--color-faded-gray);
+  transition: 0.25s;
+  border-radius: 26px;
+}
+
+.slider-round:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.25s;
+  border-radius: 50%;
+}
+
+input:checked + .slider-round { background-color: var(--color-eager-green); }
+input:checked + .slider-round:before { transform: translateX(20px); }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Responsive & Beam Projector Adjustments */
+@media (max-width: 1024px) {
+  .draw-stage-layout {
+    grid-template-columns: 1fr;
+  }
+  .stage-sidebar {
+    order: 2;
+  }
+}
