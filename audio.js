@@ -245,37 +245,52 @@ class SoundEngine {
         splashSrc.start(now + 0.32);
       }
 
-      // 2. Cozy underwater bubbles + playful fishing reel clicks ("보글보글 / 드르륵")
+      // 2. Bite Alert Cue ("뿅!") right when Exclamation Mark pops at 1.65s!
+      const alertOsc = this.ctx.createOscillator();
+      const alertGain = this.ctx.createGain();
+      alertOsc.type = 'sine';
+      alertOsc.frequency.setValueAtTime(587.33, now + 1.65); // D5
+      alertOsc.frequency.exponentialRampToValueAtTime(987.77, now + 1.77); // B5
+      alertGain.gain.setValueAtTime(0, now + 1.65);
+      alertGain.gain.linearRampToValueAtTime(0.12, now + 1.67);
+      alertGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.88);
+      alertOsc.connect(alertGain);
+      alertGain.connect(this.drawGain);
+      alertOsc.start(now + 1.65);
+      alertOsc.stop(now + 1.9);
+
+      // 3. Cozy underwater bubbles + playful fishing reel clicks start right on bite!
       let tick = 0;
-      this.drawInterval = setInterval(() => {
+      this.drawDelayTimer = setTimeout(() => {
         if (!this.ctx || !this.drawSfxEnabled) return;
-        const cur = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        this.drawInterval = setInterval(() => {
+          if (!this.ctx || !this.drawSfxEnabled) return;
+          const cur = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
 
-        if (tick % 3 === 0) {
-          // Rising bubble pop ("보글")
-          osc.type = 'sine';
-          const f = 380 + (tick % 5) * 65;
-          osc.frequency.setValueAtTime(f, cur);
-          osc.frequency.exponentialRampToValueAtTime(f * 1.45, cur + 0.06);
-          gain.gain.setValueAtTime(0.07, cur);
-          gain.gain.exponentialRampToValueAtTime(0.0001, cur + 0.065);
-        } else {
-          // Soft reel ratchet click ("드륵")
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(640 + (tick % 4) * 50, cur);
-          osc.frequency.exponentialRampToValueAtTime(340, cur + 0.03);
-          gain.gain.setValueAtTime(0.055, cur);
-          gain.gain.exponentialRampToValueAtTime(0.0001, cur + 0.035);
-        }
+          if (tick % 3 === 0) {
+            osc.type = 'sine';
+            const f = 380 + (tick % 5) * 65;
+            osc.frequency.setValueAtTime(f, cur);
+            osc.frequency.exponentialRampToValueAtTime(f * 1.45, cur + 0.06);
+            gain.gain.setValueAtTime(0.07, cur);
+            gain.gain.exponentialRampToValueAtTime(0.0001, cur + 0.065);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(640 + (tick % 4) * 50, cur);
+            osc.frequency.exponentialRampToValueAtTime(340, cur + 0.03);
+            gain.gain.setValueAtTime(0.055, cur);
+            gain.gain.exponentialRampToValueAtTime(0.0001, cur + 0.035);
+          }
 
-        osc.connect(gain);
-        gain.connect(this.drawGain);
-        osc.start(cur);
-        osc.stop(cur + 0.07);
-        tick++;
-      }, 145);
+          osc.connect(gain);
+          gain.connect(this.drawGain);
+          osc.start(cur);
+          osc.stop(cur + 0.07);
+          tick++;
+        }, 145);
+      }, 1650);
 
     } else if (style === 'luckyball') {
       // Tumbler whoosh & rhythmic bouncing ball sound
@@ -329,6 +344,10 @@ class SoundEngine {
   }
 
   stopDrawSound() {
+    if (this.drawDelayTimer) {
+      clearTimeout(this.drawDelayTimer);
+      this.drawDelayTimer = null;
+    }
     if (this.drawInterval) {
       clearInterval(this.drawInterval);
       this.drawInterval = null;

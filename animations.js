@@ -719,18 +719,27 @@ class FishingDrawStage {
     }
 
     // Center-right resting bobber on calm turquoise water (zero treasure chest visible!)
-    this.rodTipX = 696;
+    this.rodTipX = 694;
     this.rodTipY = 175;
     this.rodBend = 0.08;
-    this.bobberX = 560;
-    this.bobberY = 368;
+    this.hamsterLean = 0;
+    this.bobberX = 540;
+    this.bobberY = 370;
+    this.bobberTilt = 0;
+
+    // Exclamation mark alert beside hamster (pops when bite starts!)
+    this.alertBadge = {
+      visible: false,
+      scale: 0,
+      alpha: 0
+    };
 
     // Golden Treasure Chest is completely HIDDEN underwater until lifted above surface!
     this.chest = {
-      x: 560,
+      x: 540,
       y: 445,
       startY: 445,
-      targetY: 225,
+      targetY: 222,
       scale: 0.9,
       tilt: 0,
       lidOpen: 0,
@@ -845,64 +854,108 @@ class FishingDrawStage {
       }
     }
 
+    // Smoothly approach targets each frame so transitions across phases never snap!
+    let targetTipX = this.rodTipX;
+    let targetTipY = this.rodTipY;
+    let targetBend = this.rodBend;
+    let targetLean = 0;
+
     // --- Phase 1: Hamster Casts Line Toward Center River (0.0s ~ 0.55s) ---
     if (t < 0.55) {
       this.mode = 'casting';
       this.chest.visible = false;
+      this.alertBadge.visible = false;
       const p = t / 0.55;
-      const easeOut = 1 - (1 - p) * (1 - p);
+      const easeOut = 1 - Math.pow(1 - p, 2.2);
 
-      this.rodTipX = 740 - easeOut * 46;
-      this.rodTipY = 145 + easeOut * 30;
+      this.rodTipX = 738 - easeOut * 44;
+      this.rodTipY = 148 + easeOut * 27;
       this.rodBend = 0.06;
+      this.hamsterLean = -0.14 * (1 - p);
 
-      this.bobberX = 710 + (540 - 710) * easeOut;
-      this.bobberY = 210 + Math.sin(p * Math.PI) * -68 + (160 * p);
+      this.bobberX = 708 + (540 - 708) * easeOut;
+      this.bobberY = 212 + Math.sin(p * Math.PI) * -66 + (158 * p);
+      this.bobberTilt = (1 - p) * -0.25;
 
       if (p > 0.88 && this.splashes.length === 0) {
-        this.spawnSplash(this.bobberX, 370, 14);
+        this.spawnSplash(540, 370, 14);
       }
+      targetTipX = this.rodTipX;
+      targetTipY = this.rodTipY;
+      targetBend = this.rodBend;
+      targetLean = this.hamsterLean;
     }
-    // --- Phase 2: Mystery Bite & Sinking Bobber (0.55s ~ 1.80s) — Chest STILL HIDDEN! ---
-    else if (t < 1.80) {
+    // --- Phase 2: Peaceful Wait (~1.1s: 0.55s ~ 1.65s) — Bobber floats calmly in water ---
+    else if (t < 1.65) {
+      this.mode = 'waiting';
+      this.chest.visible = false;
+      this.alertBadge.visible = false;
+      const subT = t - 0.55;
+
+      // Gentle, serene float on calm turquoise water for ~1.1 seconds
+      this.bobberX = 540;
+      this.bobberY = 370 + Math.sin(subT * 3.0) * 1.3;
+      this.bobberTilt = Math.sin(subT * 2.4) * 0.04;
+
+      targetTipX = 694;
+      targetTipY = 175 + Math.sin(subT * 2.5) * 1.2;
+      targetBend = 0.08;
+      targetLean = 0;
+    }
+    // --- Phase 3: Exclamation Mark Pops (`!`) & Bobber Shakes (1.65s ~ 2.60s) ---
+    else if (t < 2.60) {
       this.mode = 'biting';
       this.chest.visible = false; // Zero underwater spoiler!
-      const subT = t - 0.55;
-      const isTugging = subT > 0.35;
+      const subT = t - 1.65;
 
-      // Bobber plunges down into the turquoise water ("입질 시 찌가 가라앉는 효과")
-      const plunge = isTugging ? 14 + Math.max(0, Math.sin(subT * 16)) * 12 : Math.sin(subT * 8) * 3;
-      this.bobberX = 540 + (isTugging ? Math.sin(subT * 10) * 6 : 0);
-      this.bobberY = 370 + plunge;
+      // Exclamation badge pops beside the hamster with snappy elastic overshoot!
+      this.alertBadge.visible = true;
+      const popP = Math.min(1, subT / 0.18);
+      // Elastic overshoot: 0 -> 1.22 -> 1.0
+      this.alertBadge.scale = popP < 0.65
+        ? (popP / 0.65) * 1.22
+        : 1.22 - ((popP - 0.65) / 0.35) * 0.22;
+      this.alertBadge.alpha = 1.0;
 
-      // Rod bends sharply toward the water under tension
-      this.rodBend = isTugging ? 0.42 + Math.sin(subT * 14) * 0.12 : 0.12;
-      this.rodTipX = 694 - Math.sin(subT * 18) * (isTugging ? 5 : 1);
-      this.rodTipY = 175 + plunge * 1.1;
+      // Bobber shakes energetically side-to-side & dips into water right as `!` appears!
+      const shakeRamp = Math.min(1, subT / 0.15);
+      this.bobberX = 540 + Math.sin(subT * 26) * 9.5 * shakeRamp;
+      this.bobberY = 370 + (6 + Math.abs(Math.sin(subT * 18)) * 10) * shakeRamp;
+      this.bobberTilt = Math.sin(subT * 22) * 0.36 * shakeRamp;
 
-      if (Math.random() < (isTugging ? 0.48 : 0.22)) {
+      targetTipX = 694 - Math.sin(subT * 20) * 5 * shakeRamp;
+      targetTipY = 180 + Math.abs(Math.sin(subT * 18)) * 12 * shakeRamp;
+      targetBend = 0.14 + 0.34 * shakeRamp + Math.sin(subT * 15) * 0.06;
+      targetLean = 0.05 * shakeRamp;
+
+      if (Math.random() < 0.42) {
         this.spawnBubble(this.bobberX, 392);
       }
     }
-    // --- Phase 3: Hamster Hoists Rod UP — Treasure Chest Emerges ONLY ABOVE WATER! (1.80s ~ 2.95s) ---
-    else if (t < 2.95) {
+    // --- Phase 4: Hamster Lifts Rod Smoothly & Treasure Chest Emerges Above Water! (2.60s ~ 3.85s) ---
+    else if (t < 3.85) {
       this.mode = 'reeling';
-      const p = Math.min(1, (t - 1.80) / 1.15);
-      const lift = 1 - Math.pow(1 - p, 2.6);
+      const p = Math.min(1, (t - 2.60) / 1.25);
+      // Smooth continuous cubic ease-in-out / out lift
+      const lift = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2.4) / 2;
 
-      // Hamster leans back pulling the rod high
-      this.rodBend = 0.58 * (1 - p * 0.45);
-      this.rodTipX = 694 + lift * 44;
-      this.rodTipY = 188 - lift * 52;
+      // Fade out `!` badge smoothly
+      this.alertBadge.alpha = Math.max(0, 1 - p * 3.5);
+      this.alertBadge.visible = this.alertBadge.alpha > 0.02;
+
+      targetBend = 0.56 * (1 - p * 0.42);
+      targetTipX = 694 + lift * 46;
+      targetTipY = 186 - lift * 54;
+      targetLean = 0.17 * Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5);
 
       const surfaceY = 372;
-      const curY = 440 + (this.chest.targetY - 440) * lift;
+      const curY = 435 + (this.chest.targetY - 435) * lift;
       this.chest.x = 540;
       this.chest.y = curY;
       this.chest.scale = 0.85 + lift * 0.40;
-      this.chest.tilt = Math.sin(p * Math.PI * 3) * 0.08 * (1 - p);
+      this.chest.tilt = Math.sin(p * Math.PI * 2.5) * 0.07 * (1 - p);
 
-      // ONLY reveal the Treasure Chest once it breaks through the water surface!
+      // Chest remains hidden until it breaks through the water surface!
       if (curY <= surfaceY - 8) {
         this.chest.visible = true;
         if (!this.chest.splashed) {
@@ -913,13 +966,15 @@ class FishingDrawStage {
         this.chest.visible = false;
         this.bobberX = 540;
         this.bobberY = curY;
+        this.bobberTilt = 0;
         if (Math.random() < 0.45) {
           this.spawnBubble(540, surfaceY + 12);
         }
       }
     }
-    // --- Phase 4: Treasure Chest Pops Open Above Water (2.95s ~ 3.90s) -> Reveals Winning Numbers! ---
+    // --- Phase 5: Treasure Chest Pops Open Above Water (3.85s ~ 4.80s) -> Reveals Winning Numbers! ---
     else if (this.mode !== 'finished') {
+      this.alertBadge.visible = false;
       if (this.mode !== 'open') {
         this.mode = 'open';
         this.chest.visible = true;
@@ -930,7 +985,10 @@ class FishingDrawStage {
       const p = Math.min(1, this.openTimer / 0.35);
       this.chest.lidOpen = 1 - Math.pow(1 - p, 2);
       this.chest.y = this.chest.targetY + Math.sin(this.openTimer * 6) * 3;
-      this.rodBend = 0.10;
+      targetTipX = 740;
+      targetTipY = 132;
+      targetBend = 0.10;
+      targetLean = 0.12;
 
       if (this.openTimer >= this.openDuration) {
         this.mode = 'finished';
@@ -939,6 +997,15 @@ class FishingDrawStage {
           this.onFinish();
         }
       }
+    }
+
+    // Apply silky-smooth frame-rate independent damping during active phases after cast
+    if (t >= 0.55) {
+      const k = 1 - Math.exp(-dt * 14);
+      this.rodTipX += (targetTipX - this.rodTipX) * k;
+      this.rodTipY += (targetTipY - this.rodTipY) * k;
+      this.rodBend += (targetBend - this.rodBend) * k;
+      this.hamsterLean += (targetLean - this.hamsterLean) * k;
     }
 
     // Update bubbles
@@ -1006,6 +1073,11 @@ class FishingDrawStage {
     // 5. Cute Chubby Hamster Angler on Right Wooden Pier + Flexing Rod!
     this.drawChubbyHamster(ctx);
 
+    // 5.5 Exclamation Mark Alert Badge beside Hamster when Bite Hits!
+    if (this.alertBadge.visible && this.alertBadge.scale > 0.05) {
+      this.drawExclamationAlert(ctx);
+    }
+
     // 6. Crisp Fishing Line + Bobber + Surface Ripples
     this.drawLineAndBobber(ctx);
 
@@ -1072,7 +1144,7 @@ class FishingDrawStage {
     ctx.save();
     const hx = 842;
     const hy = 212;
-    const lean = this.mode === 'reeling' ? 0.16 : this.mode === 'casting' ? -0.14 : 0;
+    const lean = this.hamsterLean || 0;
 
     ctx.translate(hx, hy);
     ctx.rotate(lean);
@@ -1175,8 +1247,21 @@ class FishingDrawStage {
     ctx.fillStyle = '#2b1d14';
     ctx.strokeStyle = '#2b1d14';
     ctx.lineWidth = 2.2;
-    if (this.mode === 'reeling' || this.mode === 'biting') {
-      // Determined effort > <
+    if (this.mode === 'biting' && this.elapsed < 1.92) {
+      // Surprised wide eyes right when `!` alert pops!
+      for (const ex of [-13, 8]) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ex, -31, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#2b1d14';
+        ctx.beginPath();
+        ctx.arc(ex, -31, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (this.mode === 'reeling' || this.mode === 'biting') {
+      // Determined effort > < while pulling rod!
       ctx.beginPath();
       ctx.moveTo(-16, -34);
       ctx.lineTo(-10, -31);
@@ -1265,10 +1350,11 @@ class FishingDrawStage {
     ctx.lineTo(this.bobberX, this.bobberY);
     ctx.stroke();
 
-    // Classic Red & White Bobber on Calm Water
-    const bobScale = this.mode === 'biting' ? 0.88 : 1.0;
+    // Classic Red & White Bobber on Calm Water (tilts & shakes smoothly on bite!)
+    const bobScale = this.mode === 'biting' ? 0.92 : 1.0;
     ctx.save();
     ctx.translate(this.bobberX, this.bobberY);
+    ctx.rotate(this.bobberTilt || 0);
     ctx.scale(bobScale, bobScale);
 
     // Top White Half
@@ -1302,12 +1388,57 @@ class FishingDrawStage {
     ctx.ellipse(this.bobberX, 372, 18 + ripplePulse * 34, 4.5 + ripplePulse * 8, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (this.mode === 'idle' || this.mode === 'biting') {
+    if (this.mode === 'idle' || this.mode === 'waiting' || this.mode === 'biting') {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.beginPath();
       ctx.ellipse(this.bobberX, 372, 34 + ripplePulse * 38, 8 + ripplePulse * 9, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
+  }
+
+  // --- Snappy Comic Exclamation Mark Alert Beside Hamster ("!") ---
+  drawExclamationAlert(ctx) {
+    ctx.save();
+    const ax = 782;
+    const ay = 136;
+    ctx.translate(ax, ay);
+    ctx.scale(this.alertBadge.scale, this.alertBadge.scale);
+    ctx.globalAlpha = this.alertBadge.alpha;
+
+    // Bright Yellow-Orange Comic Speech Burst Bubble
+    ctx.fillStyle = '#ffc800';
+    ctx.strokeStyle = '#2b1d14';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pointer tail toward hamster
+    ctx.fillStyle = '#ffc800';
+    ctx.beginPath();
+    ctx.moveTo(12, 14);
+    ctx.lineTo(25, 24);
+    ctx.lineTo(18, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Bold Red Exclamation Mark (`!`)
+    ctx.fillStyle = '#ff4b4b';
+    ctx.strokeStyle = '#2b1d14';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-4.5, -13, 9, 17, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 10.5, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   // --- Detailed Golden Treasure Chest (Appears ONLY once hoisted out of water!) ---
